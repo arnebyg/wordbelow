@@ -381,7 +381,7 @@ var App = (function () {
       '<h2 class="sec">Språk</h2><div class="group" role="radiogroup" aria-label="Språk">' + each(v.langs, function (k) {
         return '<button type="button" class="radio" role="radio" aria-checked="' + k.on + '"' + on(k.pick) + '><span class="dot' + (k.on ? ' on' : '') + '"></span><span class="ot"><span class="t" translate="no">' + esc(k.name) + '</span><span class="s">' + esc(k.say) + '</span></span></button>';
       }) + '</div>' +
-      '<p class="fine">Appen vises på språket du velger, og nye spill med bokstaver spilles på det. Et spill mot andre spilles i språket den som startet det valgte. Dagens brett er på norsk.' + (v.fiMissing ? ' Finsk kommer når ordlista fra Kotus er lagt inn.' : '') + '</p>' +
+      '<p class="fine">Appen vises på språket du velger, og nye spill med bokstaver spilles på det. Et spill mot andre spilles i språket den som startet det valgte. Dagens brett spilles også på det, med en egen liste for hvert språk.' + (v.fiMissing ? ' Finsk kommer når ordlista fra Kotus er lagt inn.' : '') + '</p>' +
       '<h2 class="sec">Bakgrunn</h2><div class="group" role="radiogroup" aria-label="Bakgrunn">' + each(v.bgs, function (b) {
         return '<button type="button" class="radio" role="radio" aria-checked="' + b.on + '"' + on(b.pick) + '><span class="dot' + (b.on ? ' on' : '') + '"></span><span class="swatch" style="background:' + b.hex + '"></span><span>' + esc(b.name) + '</span></button>';
       }) + '</div>' +
@@ -556,11 +556,12 @@ var App = (function () {
     var bd = inner.parentNode, f = inner.getAttribute("data-fit").split(",").map(Number);
     var bw = bd.clientWidth, bh = bd.clientHeight - (bd.querySelector(".bdots") ? 14 : 0);
     if (!bw || !bh) return;
-    var k = Math.min(bw / f[2], bh / f[3], 1.6);
+    // On an iPad (a wider game, fit) the board may grow further than on a phone.
+    var k = Math.min(bw / f[2], bh / f[3], root.classList.contains("tab") ? 2.4 : 1.6);
     inner.style.transform = "translate(" + ((bw - f[2] * k) / 2 - f[0] * k).toFixed(1) + "px," + ((bh - f[3] * k) / 2 - f[1] * k).toFixed(1) + "px) scale(" + k.toFixed(4) + ")";
   }
 
-  // Scale the 390 × 844 game to the screen, inside the notch and home-bar insets.
+  // Scale the game (390 wide on a phone, wider on an iPad) to the screen, inside the notch and home-bar insets.
   var probe = null, sideBand = false;
   var scaleNow = 1, fullW = 0, fullH = 0;
   var useZoom = !!(window.CSS && CSS.supports && CSS.supports("zoom", "2"));
@@ -609,7 +610,14 @@ var App = (function () {
     // shrink to a narrow column while one types. Only the room above the keyboard gets shorter, and it scrolls.
     var ae = document.activeElement, typing = !!ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable);
     if (w !== fullW) { fullW = w; fullH = h; } else if (!typing || h > fullH) fullH = h;
-    var s = Math.min((w - lft - rgt) / 390, ((typing ? Math.max(h, fullH) : h) - top - bot) / 640), H = Math.floor(h / s);
+    // An iPad gets a wider game (the owner, 23 Nov 2026): 600 wide standing, so more fits and the board grows; 900 wide
+    // lying down, where the game screen puts the board on the left and the scores, rack and buttons on the right.
+    var tablet = ios && Math.min(w, h) >= 700, lie = tablet && w > h;
+    var FW = lie ? 900 : tablet ? 600 : 390, FH = lie ? 560 : 640;
+    var s = Math.min((w - lft - rgt) / FW, ((typing ? Math.max(h, fullH) : h) - top - bot) / FH), H = Math.floor(h / s);
+    root.style.width = FW + "px";
+    root.classList.toggle("wide", tablet && !lie);
+    root.classList.toggle("land", lie);
     // iOS 26 draws a Liquid Glass blur over the top of an installed web app, about 38–40 pt below the status bar;
     // nothing in the page turns it off, so the content starts below it (24 pt was too little).
     // The iPhone app (native.js) has no such blur, so it starts right below the status bar.
@@ -619,9 +627,9 @@ var App = (function () {
     root.style.setProperty("--sb", Math.round(bot / s) + "px");
     root.style.setProperty("--sbar", Math.round(top / s) + "px");
     root.classList.toggle("edge", EDGE > 0);
-    // On an iPad the letters are drawn at 90 % of the phone's size against the tile (owner, 19 Nov 2026).
-    root.classList.toggle("tab", ios && s >= 1.15);
-    var x = Math.round(lft + Math.max(0, (w - lft - rgt - 390 * s) / 2)), y = 0;
+    // On an iPad the letters are drawn at 81 % of the phone's size against the tile (owner, 19 Nov 2026).
+    root.classList.toggle("tab", tablet);
+    var x = Math.round(lft + Math.max(0, (w - lft - rgt - FW * s) / 2)), y = 0;
     scaleNow = s;
     // zoom lays the page out again at the new size, so text is drawn sharp; a transform shrinks a picture of it,
     // and Safari showed the part above the scrolling list blurred. A zoomed element's own left and top are zoomed too.

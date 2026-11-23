@@ -685,14 +685,20 @@ var DAILY_KEY = "ordspill/dagens/v1";
 function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 // With four boards retired on 26 October 2026 the base list went from 12 to 8; the shift keeps that day's board.
 var DAILY_SHIFT = 4;
-function dailyOf(key) {
+// Today's board is played in the game's language (from 1.3.2). Norwegian takes the whole library in its old order;
+// another language takes only the boards that play well in it (DAILY_LANG in daily-boards.js, chosen by playing every
+// board in that language), in the same order. Each language has its own list on the server.
+function dailyLang() { return langPref(); }
+function dailyOf(key, lang) {
+  lang = lang || dailyLang();
   var n = Math.round(Date.parse(key + "T12:00:00Z") / 864e5), base = LAYOUTS.filter(function (L) { return L.grp === "tight" || L.grp === "grow"; });
   var season = LAYOUTS.filter(function (L) { return L.grp === "season"; }), L = season.length && n % 3 === 0 ? season[0] : base[(n + DAILY_SHIFT) % base.length];
   if (!(season.length && n % 3 === 0) && typeof DAILY_LIB !== "undefined" && key >= DAILY_FROM) {
-    var n0 = Math.round(Date.parse(DAILY_FROM + "T12:00:00Z") / 864e5);
-    L = EXTRA[DAILY_LIB[(n - n0) % DAILY_LIB.length].id];
+    var n0 = Math.round(Date.parse(DAILY_FROM + "T12:00:00Z") / 864e5), keep = typeof DAILY_LANG !== "undefined" && DAILY_LANG[lang];
+    var lib = keep ? DAILY_LIB.filter(function (x) { return keep.indexOf(x.id) >= 0; }) : DAILY_LIB;
+    L = EXTRA[lib[(n - n0) % lib.length].id];
   }
-  return { key: key, lay: L.id, name: L.name, seed: +key.replace(/-/g, "") };
+  return { key: key, lay: L.id, name: L.name, seed: +key.replace(/-/g, ""), lang: LANGS[lang] ? lang : "no" };
 }
 function dailyDone() { return lsGet(DAILY_KEY) || {}; }
 // Earlier days' boards: the same board and letters as that day, played as often as you like. They count neither on the
@@ -816,7 +822,7 @@ class Component extends DCLogic {
     this.pushCheck();
     if (window.WB_PUSH) { window.WB_PUSH.onOpen(function (g) { if (self.state.account) self.openOnline(g); }); window.WB_PUSH.channel(tr("Din tur")); }
     if (window.WB_REMIND) { remindPlan(); window.WB_REMIND.onTap(function () { self.startDaily(); }); document.addEventListener("visibilitychange", function () { if (!document.hidden) remindPlan(); }); }
-    // In the iPhone app the App Store says whether Premium is bought (also on a new phone), and gives the price.
+    // In the app the store (App Store or Google Play) says whether Premium is bought (also on a new phone), and gives the price.
     if (window.WB_IAP) {
       window.WB_IAP.owned().then(function (own) { if (own !== !!self.state.premium) { lsSet(PREMIUM_KEY, own); self.setState({ premium: own }); } }, function () {});
       window.WB_IAP.price().then(function (p) { if (p) self.setState({ premPrice: p }); }, function () {});
@@ -900,7 +906,7 @@ class Component extends DCLogic {
     if (this.state.account) api("/stats").then(function (d) { self.setState({ srvStats: d }); }, function () {});
   }
   // Ads and Premium. The free version shows a banner at the bottom and a full-screen ad after each of your
-  // own moves; Premium has neither, and opens the statistics. It is bought in the App Store (native.js).
+  // own moves; Premium has neither, and opens the statistics. It is bought in the App Store or Google Play (native.js).
   humanMove() { var st = this.state; return st.phase === "play" && !this.cpuTurn() && !this.waitTurn(); }
   adAfterMove() {
     if (!AD_FULL_ON || this.state.premium) return;
@@ -942,7 +948,7 @@ class Component extends DCLogic {
       }).catch(function () {});
       return;
     }
-    // The Android app has no push yet (it would need Firebase).
+    // The web page: the browser's own push (the apps took the branch above, APNs or Firebase).
     var can = window.WB_NATIVE ? "app" : pushCan();
     if (can !== "ok") { this.setState({ push: can }); return; }
     navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
@@ -1370,20 +1376,20 @@ class Component extends DCLogic {
     var D = dailyOf(key), st = this.state;
     st.mode = "solo"; st.online = null;
     this.timers.forEach(clearTimeout); this.timers = [];
-    this.setState(Object.assign(this.fresh(D.lay, "Dagens brett fra " + archDate(key) + ": " + D.name + ". Det teller ikke på listen eller i rekken; din beste på det lagres her.", D.seed, "no"), { archive: key }));
+    this.setState(Object.assign(this.fresh(D.lay, "Dagens brett fra " + archDate(key) + ": " + D.name + ". Det teller ikke på listen eller i rekken; din beste på det lagres her.", D.seed, D.lang), { archive: key }));
   }
   tutorDone() { lsSet(TUTOR_KEY, true); this.setState({ tutor: false, tutorEnd: false }); }
   startDaily() {
     var D = dailyOf(dayKey()), st = this.state, played = dailyDone()[D.key];
     st.mode = "solo"; st.online = null;
     this.timers.forEach(clearTimeout); this.timers = [];
-    this.setState(Object.assign(this.fresh(D.lay, "Dagens brett: " + D.name + ". Alle spiller de samme bokstavene i dag." + (played ? " Du har spilt det i dag; bare det første forsøket teller." : ""), D.seed, "no"), { daily: D.key }));
+    this.setState(Object.assign(this.fresh(D.lay, "Dagens brett: " + D.name + ". Alle spiller de samme bokstavene i dag." + (played ? " Du har spilt det i dag; bare det første forsøket teller." : ""), D.seed, D.lang), { daily: D.key }));
   }
   dailyFinish(rec) {
     var self = this, st = this.state, key = st.daily, all = dailyDone();
     if (!key) return;
     var first = !all[key];
-    if (first) { all[key] = { score: rec.score, words: st.words, best: rec.best ? rec.best.w : "", left: rec.left, bare: !!rec.bare, lay: st.lay, at: Date.now() }; lsSet(DAILY_KEY, all); remindPlan(); }
+    if (first) { all[key] = { score: rec.score, words: st.words, best: rec.best ? rec.best.w : "", left: rec.left, bare: !!rec.bare, lay: st.lay, lang: st.lang || "no", at: Date.now() }; lsSet(DAILY_KEY, all); remindPlan(); }
     if (first && ((rec.left === 0 && !rec.bare) || streakOf(dailyDone()) >= 3)) this.reviewAfterGood();
     this.setState({ dailyTop: null, dailyFirst: first, dailyErr: false });
     if (st.account) this.dailyLoad(key);
@@ -1395,7 +1401,9 @@ class Component extends DCLogic {
     var self = this, acc = this.state.account, all = dailyDone(), r = all[key], pend = !!(acc && r && r.sent !== acc.id);
     if (pend && this.dailyBusy) return;
     if (pend) this.dailyBusy = true;
-    return api("/daily/" + key, pend ? { method: "POST", body: { score: r.score, words: (r.words || []).length, best: r.best || "", left: r.left } } : {}).then(function (d) {
+    // The list of the language the day was played in, else the one the app is in now.
+    var lg = r && r.lang ? r.lang : r ? "no" : dailyLang();
+    return api("/daily/" + key + "?lang=" + lg, pend ? { method: "POST", body: { score: r.score, words: (r.words || []).length, best: r.best || "", left: r.left, lang: lg } } : {}).then(function (d) {
       if (pend) { self.dailyBusy = false; var a = dailyDone(); if (a[key]) { a[key].sent = acc.id; lsSet(DAILY_KEY, a); } }
       self.setState({ dailyTop: d, dailyErr: false });
     }, function () { if (pend) self.dailyBusy = false; self.setState({ dailyErr: true }); });
@@ -1410,10 +1418,10 @@ class Component extends DCLogic {
     var self = this, key = dayKey();
     this.setState({ phase: "dailylist", dailyTop: null, dailyPub: null, dailyErr: false });
     if (this.state.account) this.dailyLoad(key);
-    else api("/public/daily/" + key).then(function (d) { self.setState({ dailyPub: d, dailyErr: false }); }, function () { self.setState({ dailyErr: true }); });
+    else api("/public/daily/" + key + "?lang=" + dailyLang()).then(function (d) { self.setState({ dailyPub: d, dailyErr: false }); }, function () { self.setState({ dailyErr: true }); });
   }
   shareDaily() {
-    var key = this.state.daily || dayKey(), r = dailyDone()[key], D = dailyOf(key);
+    var key = this.state.daily || dayKey(), r = dailyDone()[key], D = dailyOf(key, r ? r.lang || "no" : null);
     if (!r) return;
     var longest = (r.words || []).reduce(function (b, w) { return Math.max(b, w.w.length); }, 0), d = key.split("-");
     var text = "WordBelow · Dagens brett " + (+d[2]) + "." + (+d[1]) + ". · " + D.name + "\n" + r.score + " poeng · " + (r.words || []).length + " ord · " + (longest ? "lengste " + longest + " bokstaver · " : "") +
@@ -2008,7 +2016,7 @@ class Component extends DCLogic {
       var iap = window.WB_IAP;
       v.price = st.premPrice;
       v.busy = !!st.premBusy;
-      // In the iPhone app the purchase goes through the App Store; on the web, payment is not connected.
+      // In the app the purchase goes through the App Store or Google Play; on the web, payment is not connected.
       v.buy = function () {
         if (!iap) { self.setState({ premMsg: "Premium kjøpes i iPhone-appen. Betaling på nettsiden er ikke koblet til ennå." }); return; }
         if (st.premBusy) return;
@@ -2020,8 +2028,8 @@ class Component extends DCLogic {
         if (!iap) { self.setState({ premMsg: "Kjøp gjenopprettes i iPhone-appen." }); return; }
         if (st.premBusy) return;
         self.setState({ premBusy: true, premMsg: "" });
-        iap.restore().then(function (own) { self.setState({ premBusy: false }); if (own) self.setPremium(true, "Premium er gjenopprettet."); else self.setState({ premMsg: "Fant ikke noe Premium-kjøp på denne Apple-ID-en." }); },
-          function () { self.setState({ premBusy: false, premMsg: "Kunne ikke nå App Store. Prøv igjen om litt." }); });
+        iap.restore().then(function (own) { self.setState({ premBusy: false }); if (own) self.setPremium(true, "Premium er gjenopprettet."); else self.setState({ premMsg: iap.android ? "Fant ikke noe Premium-kjøp på denne Google-kontoen." : "Fant ikke noe Premium-kjøp på denne Apple-ID-en." }); },
+          function () { self.setState({ premBusy: false, premMsg: iap.android ? "Kunne ikke nå Google Play. Prøv igjen om litt." : "Kunne ikke nå App Store. Prøv igjen om litt." }); });
       };
       v.testOn = iap ? null : function () { self.setPremium(!st.premium); };
       v.back = function () { self.setState({ phase: st.after === "stats" || st.after === "settings" || st.after === "archive" ? st.after : "home", after: null }); };
@@ -2140,7 +2148,7 @@ class Component extends DCLogic {
       var done0 = dailyDone(), arch = lsGet(ARCH_KEY) || {};
       v.archRows = archDays().map(function (x) {
         var D = dailyOf(x.key), f = done0[x.key], b = arch[x.key], open = !!st.premium || x.d <= ARCH_FREE;
-        return { date: x.d === 1 ? "I går" : archDate(x.key), name: D.name, lock: !open,
+        return { date: x.d === 1 ? "I går" : archDate(x.key), name: tr(D.name), lock: !open,
           line: (f ? "Den dagen: " + f.score + " p" : "Ikke spilt den dagen") + (b ? " · din beste: " + b.score + " p" : ""),
           go: function () { if (open) self.startArchive(x.key); else self.setState({ phase: "premium", after: "archive", premMsg: "" }); } };
       });
@@ -2151,7 +2159,7 @@ class Component extends DCLogic {
     if (st.phase === "dailylist") {
       // Words give the board's letters away, so someone who has not played today sees names and scores only.
       var dlD = dailyOf(dayKey()), dlMine = dailyDone()[dlD.key], dl = st.account ? st.dailyTop : st.dailyPub;
-      v.dlName = dlD.name;
+      v.dlName = tr(dlD.name);
       v.dlSay = dl ? dl.count + " har spilt i dag" + (dl.rank ? " · du er nr. " + dl.rank : "") : st.dailyErr ? "" : "henter dagens liste …";
       v.dlErr = !dl && !!st.dailyErr;
       v.dlPending = !!(st.account && dlMine && dlMine.sent !== st.account.id);

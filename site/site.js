@@ -53,7 +53,8 @@
 
   // Today's board: the five best from the server, shown once five have played. The date is the reader's own, as in the app.
   var box = $("daily"), now = new Date(), day = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
-  if (box) fetch("/api/public/daily/" + day).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  // Each language has its own board and list (app 1.3.2); the page shows the one in its own language.
+  if (box) fetch("/api/public/daily/" + day + "?lang=" + ({ nb: "no", nn: "no" }[lang] || lang)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !d.top || d.count < 5 || !d.top.length) return;
     $("dailyDate").textContent = now.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
     $("dailyN").textContent = box.getAttribute("data-n").replace("{n}", d.count.toLocaleString(loc));

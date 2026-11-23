@@ -106,6 +106,9 @@ export class Hub extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, gid TEXT NOT NULL, uid TEXT NOT NULL, at INTEGER NOT NULL, text TEXT NOT NULL); CREATE INDEX IF NOT EXISTS chat_gid ON chat (gid, id);");
     this.sql.exec(`CREATE TABLE IF NOT EXISTS daily (date TEXT NOT NULL, uid TEXT NOT NULL, score INTEGER NOT NULL, words INTEGER NOT NULL, best TEXT, left INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (date, uid));
       CREATE TABLE IF NOT EXISTS boards (code TEXT PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL, cells TEXT NOT NULL, created INTEGER NOT NULL);`);
+    // Today's board in each game language (from app 1.3.2): one list per language. A score from an older app has no
+    // language and is the Norwegian board, which it played. Still one first attempt a day per account, in any language.
+    try { this.sql.exec("ALTER TABLE daily ADD COLUMN lang TEXT NOT NULL DEFAULT 'no'"); } catch (e) { /* already there */ }
     this.sql.exec("CREATE TABLE IF NOT EXISTS ratings (uid TEXT NOT NULL, at INTEGER NOT NULL, r REAL NOT NULL, gid TEXT); CREATE INDEX IF NOT EXISTS ratings_uid ON ratings (uid, at);");
     // Once, before launch (the owner, 30 October 2026): every account and everything tied to one is removed —
     // games, friends, chat, ratings, today's lists, blocks, reports, push subscriptions, shared boards and the admin
@@ -293,9 +296,10 @@ export class Hub extends DurableObject {
     if (pdm && m === "GET") {
       const day = pdm[1];
       if (Math.abs(Date.parse(day + "T12:00:00Z") - Date.now()) > 2 * 864e5) return err(400, "Feil dato.");
-      const top = this.all("SELECT d.score, u.name FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? AND u.banned = 0 ORDER BY d.score DESC, d.at ASC LIMIT 5", day);
-      const count = this.one("SELECT COUNT(*) AS n FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? AND u.banned = 0", day).n;
-      const res = json({ date: day, count, top: top.map((x) => ({ name: x.name, score: x.score })) });
+      const lg = LANGS.includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : "no";
+      const top = this.all("SELECT d.score, u.name FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? AND d.lang = ? AND u.banned = 0 ORDER BY d.score DESC, d.at ASC LIMIT 5", day, lg);
+      const count = this.one("SELECT COUNT(*) AS n FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? AND d.lang = ? AND u.banned = 0", day, lg).n;
+      const res = json({ date: day, lang: lg, count, top: top.map((x) => ({ name: x.name, score: x.score })) });
       res.headers.set("cache-control", "public, max-age=60");
       return res;
     }
@@ -392,16 +396,20 @@ export class Hub extends DurableObject {
     if (dm) {
       const day = dm[1], near = Math.abs(Date.parse(day + "T12:00:00Z") - Date.now()) < 2 * 864e5;
       if (!near) return err(400, "Feil dato.");
+      // The list asked for: the language sent, else the one this account played today in, else Norwegian.
+      const asked = url.searchParams.get("lang") || (m === "POST" ? body.lang : null);
       if (m === "POST") {
         const sc = Math.max(0, Math.min(5000, Math.round(Number(body.score) || 0)));
-        this.sql.exec("INSERT OR IGNORE INTO daily (date, uid, score, words, best, left, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-          day, me.id, sc, Math.max(0, Math.round(Number(body.words) || 0)), String(body.best || "").slice(0, 40), Math.max(0, Math.round(Number(body.left) || 0)), Date.now());
+        this.sql.exec("INSERT OR IGNORE INTO daily (date, uid, score, words, best, left, at, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          day, me.id, sc, Math.max(0, Math.round(Number(body.words) || 0)), String(body.best || "").slice(0, 40), Math.max(0, Math.round(Number(body.left) || 0)), Date.now(), langOf(body));
       }
-      const top = this.all("SELECT d.score, d.words, d.best, d.left, u.name, d.uid FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? ORDER BY d.score DESC, d.at ASC LIMIT 20", day);
-      const mine = this.one("SELECT score FROM daily WHERE date = ? AND uid = ?", day, me.id);
-      const count = this.one("SELECT COUNT(*) AS n FROM daily WHERE date = ?", day).n;
-      const rank = mine ? this.one("SELECT COUNT(*) AS n FROM daily WHERE date = ? AND score > ?", day, mine.score).n + 1 : null;
-      return json({ date: day, count, rank, top: top.map((x) => ({ name: x.name, score: x.score, words: x.words, best: x.best, left: x.left, me: x.uid === me.id })) });
+      const own = this.one("SELECT score, lang FROM daily WHERE date = ? AND uid = ?", day, me.id);
+      const lg = LANGS.includes(asked) ? asked : own ? own.lang : "no";
+      const top = this.all("SELECT d.score, d.words, d.best, d.left, u.name, d.uid FROM daily d JOIN users u ON u.id = d.uid WHERE d.date = ? AND d.lang = ? ORDER BY d.score DESC, d.at ASC LIMIT 20", day, lg);
+      const mine = own && own.lang === lg ? own : null;
+      const count = this.one("SELECT COUNT(*) AS n FROM daily WHERE date = ? AND lang = ?", day, lg).n;
+      const rank = mine ? this.one("SELECT COUNT(*) AS n FROM daily WHERE date = ? AND lang = ? AND score > ?", day, lg, mine.score).n + 1 : null;
+      return json({ date: day, lang: lg, count, rank, top: top.map((x) => ({ name: x.name, score: x.score, words: x.words, best: x.best, left: x.left, me: x.uid === me.id })) });
     }
     if (path === "/stats" && m === "GET") {
       const u = this.one("SELECT created, rating FROM users WHERE id = ?", me.id);
