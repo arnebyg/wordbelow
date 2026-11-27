@@ -123,3 +123,12 @@ var DAILY_LANG = {
   it: ["d002", "d007", "d012", "d013", "d015", "d018", "d023", "d025", "d027", "d029", "d030", "d031", "d033", "d038", "d039", "d042", "d044", "d047", "d050", "d052", "d061", "d065", "d069", "d072", "d085", "d086", "d092", "d093", "d096", "d098"],
   es: ["d001", "d002", "d004", "d006", "d008", "d010", "d013", "d015", "d017", "d020", "d021", "d024", "d031", "d036", "d040", "d041", "d044", "d045", "d047", "d048", "d050", "d051", "d053", "d059", "d060", "d061", "d062", "d064", "d067", "d071", "d081", "d090", "d093", "d094", "d097"]
 };
+
+// A language's selection can change from a given day (DAILY_LANG_NEXT[lang] = {from, ids}); from that day its boards
+// count from the start of the new list, so every app with the change shows the same board. Danish (the owner 27 Nov
+// 2026): the word list became Retskrivningsordbogen 5.1 (COR), which plays tighter than Stavekontrolden (15.6 % left
+// on average over all 100 boards, against 12.9 %); the boards that leave no more than the Norwegian average (10.7 %),
+// five sets of letters each, docs/dailysim6-da-ro.json. An app without this keeps the old list after the day.
+var DAILY_LANG_NEXT = {
+  da: { from: "2026-12-07", ids: ["d001", "d002", "d003", "d005", "d008", "d014", "d017", "d019", "d020", "d023", "d024", "d028", "d033", "d034", "d037", "d039", "d041", "d044", "d050", "d053", "d055", "d057", "d061", "d062", "d063", "d064", "d065", "d066", "d067", "d068", "d070", "d076", "d079", "d080", "d086", "d087", "d093", "d094", "d095"] }
+};

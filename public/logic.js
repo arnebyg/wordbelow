@@ -46,13 +46,13 @@ var LANGS = {
     bag: "AAAAAAAAABBCDDDDDEEEEEEEEFFGGGHHIIIIIIJKKKLLLLLMMMNNNNNOOOOOOPPRRRRRRRSSSSSSSTTTTTTTUUUVVXYZÅÅÄÄÖÖ**",
     words: "AV DE DU EN ER ET HA JA MAN NI OM PÅ SE SÅ TA VI ÄR ÖL ARM BAD BAK BIL BOK BRA BRO DAG DAL DEG DEL DIG DÖR EGG FAR FEM FIN FOT FRÅN GÅR HAN HAR HON HUS KAN KO LAG LAM MAT MED MIG MOR " +
       "NU OST REN RIS ROS SOL SER SIN SKO SUR TAK TID TRE TÅG UNG UT BAKA BERG BLAD BORD BRÖD DEGEN FISK FOLK GATA HAND HUND KAKA KALL KATT KORN LAND LÅNG MJÖL NATT NAMN RING SALT SAND SÄNG SKOG SMAK STOL STOR TAND VARM VATTEN VÄN VIND BAGARE STEN" },
-  // Danish: Stavekontrolden, the Hunspell dictionary LibreOffice ships (© Foreningen for frit tilgængelige sprogværktøjer,
-  // taken under MPL 1.1 of its GPL / LGPL / MPL choice), expanded by tools/stavekontrolden.py without the genitive -s and
-  // without the forms that only build compounds. The bag is the Danish Scrabble set (100 tiles with two blanks, as I know
+  // Danish: Retskrivningsordbogen 5.1 through Det Centrale Ordregister (COR₁ 1.5.1.0, Dansk Sprognævn), the list
+  // Dansk Scrabbleforening plays DM on, built by tools/cor.py: normed forms and the genitive -s, without names and
+  // abbreviations (from version 1.3.3; before it, Stavekontrolden). The bag is the Danish Scrabble set (100 tiles with two blanks, as I know
   // it; check against a physical set) with one C, the X and the Z swapped for E, E and R: 38 vowels of 98, near the 38 %
   // in the 3–5-letter words. A rough simulation (60 rows of 10 open tiles, a 3–5-letter player) left 3.4 % of the
   // letters, against 8.5 % for the set as sold. X and Z can still be laid with a joker.
-  da: { name: "Dansk", list: "Stavekontrolden", credit: "Stavekontrolden, Foreningen for frit tilgængelige sprogværktøjer (MPL 1.1)", url: "words/da.txt", re: /^[A-ZÆØÅ]+$/,
+  da: { name: "Dansk", list: "Retskrivningsordbogen", credit: "Retskrivningsordbogen 5.1 (Det Centrale Ordregister), Dansk Sprognævn", url: "words/da.txt", re: /^[A-ZÆØÅ]+$/,
     dict: "https://ordnet.dk/ddo/ordbog?query=", vow: "AEIOUYÆØÅ", alphabet: "ABCDEFGHIJKLMNOPRSTUVXYZÆØÅ",
     pts: { A:1,B:3,C:8,D:2,E:1,F:3,G:3,H:4,I:3,J:4,K:3,L:2,M:4,N:1,O:2,P:4,R:1,S:2,T:2,U:3,V:3,X:8,Y:4,Z:8,Æ:4,Ø:4,Å:4 },
     bag: "AAAAAAABBBBCDDDDDEEEEEEEEEEEFFFGGGHHIIIIJJKKKKLLLLLMMMNNNNNNOOOOOPPRRRRRRRSSSSSTTTTTUUUVVVYYÆÆØØÅÅ**",
@@ -694,7 +694,8 @@ function dailyOf(key, lang) {
   var n = Math.round(Date.parse(key + "T12:00:00Z") / 864e5), base = LAYOUTS.filter(function (L) { return L.grp === "tight" || L.grp === "grow"; });
   var season = LAYOUTS.filter(function (L) { return L.grp === "season"; }), L = season.length && n % 3 === 0 ? season[0] : base[(n + DAILY_SHIFT) % base.length];
   if (!(season.length && n % 3 === 0) && typeof DAILY_LIB !== "undefined" && key >= DAILY_FROM) {
-    var n0 = Math.round(Date.parse(DAILY_FROM + "T12:00:00Z") / 864e5), keep = typeof DAILY_LANG !== "undefined" && DAILY_LANG[lang];
+    var nx = typeof DAILY_LANG_NEXT !== "undefined" && DAILY_LANG_NEXT[lang], from = nx && key >= nx.from ? nx.from : DAILY_FROM;
+    var n0 = Math.round(Date.parse(from + "T12:00:00Z") / 864e5), keep = from !== DAILY_FROM ? nx.ids : typeof DAILY_LANG !== "undefined" && DAILY_LANG[lang];
     var lib = keep ? DAILY_LIB.filter(function (x) { return keep.indexOf(x.id) >= 0; }) : DAILY_LIB;
     L = EXTRA[lib[(n - n0) % lib.length].id];
   }
