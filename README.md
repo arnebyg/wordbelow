@@ -94,8 +94,8 @@ som ellers vises med tallene skjult.
   som nettapp kan det for eksempel være Stripe. Premium lagres foreløpig bare på telefonen
   (`ordspill/premium/v1`); med ekte betaling bør serveren bekrefte kjøpet og lagre det på kontoen.
 - **For testing** har Premium-siden en bryter som slår Premium av og på på denne telefonen.
-- **Senere (eieren, 26. oktober 2026):** mot maskinen og alene skal reklamen over hele skjermen komme hvert
-  5. trekk, ikke etter hvert trekk. Ikke bygd ennå; `adAfterMove()` i `public/logic.js` er stedet.
+- **Hvor ofte:** reklamen over hele skjermen kommer hvert 5. trekk mot maskinen og alene, og hvert 2. trekk mot
+  andre (`AD_EVERY` øverst i `public/logic.js`, telles i `adAfterMove()`).
 
 ## Dagens brett, utfordringer, historikk, delte brett og sesongbrett
 
@@ -133,8 +133,10 @@ som ellers vises med tallene skjult.
 
 ## Språk
 
-**Språk i appen** (Innstillinger) styrer tekstene: norsk eller engelsk. Telefonens språk velger første gang
-(norsk for nb/nn/no, ellers engelsk). Tekstene skrives fortsatt på norsk i koden; `public/i18n.js` oversetter hver
+**Ett språk for appen og spillet** (Innstillinger, fra 28. oktober 2026): valget styrer både tekstene og
+bokstavene og ordlista i nye spill med bokstaver, og appen starter på nytt i det nye språket. Uten eget valg brukes
+telefonens språk når spillet har det (norsk for nb/nn/no), ellers engelsk. Appen og spillet leser samme lagrede
+valg (`ordspill/spillsprak/v1`). Tekstene skrives fortsatt på norsk i koden; `public/i18n.js` oversetter hver
 skjerm når den tegnes, med katalogen `public/i18n/en.json` (norsk tekst → engelsk). En tekst som står hel i
 katalogen byttes hel; en tekst satt sammen av biter («» + ord + «» står ikke i ordlista.) får hver kjent bit byttet,
 lengste først og bare i ordkanter. Navn, chat og ord står i elementer med `translate="no"` og røres ikke.
@@ -144,9 +146,7 @@ Ny tekst i appen: legg den norske teksten og den engelske inn i `public/i18n/en.
 `I18N.missing` i konsollen tekster som ser ut til å mangle. Et nytt språk: lag `public/i18n/<kode>.json`,
 legg koden i `UI_LANGS` i `public/i18n.js` og `src/i18n.js`, og filen i `FILES` i `public/sw.js`.
 
-**Senere (eieren, 26. oktober 2026):** språk i appen og språk i spillet bør følge hverandre (for eksempel engelsk app → engelske ord). Ikke endret ennå; i dag velges de hver for seg i Innstillinger, og appen har bare norsk og engelsk tekst mens spillet har fire språk.
-
-**Språk i spillet** (Innstillinger) styrer bokstavene og ordlista i nye spill med bokstaver. Hvert språk har sin
+Appen har tekst på alle ni språk (norsk i koden, de andre i `public/i18n/`). I spillet har hvert språk sin
 egen pose, poeng og vokalandel (`LANGS` øverst i `public/logic.js`):
 
 | | Ordliste | Pose | Vokaler |
