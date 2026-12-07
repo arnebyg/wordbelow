@@ -1,0 +1,12 @@
+The reverse word game. In a classic board word game you start with an empty board and fill it. In wordbelow the board starts full, and you clear it, layer by layer.
+
+• Clear it, don't fill it: tiles lie in stacks across the board. Clear it all for a 50-point bonus.
+• Nothing hidden: no bag and no rack. You see what you have, and dig down layer by layer.
+• Open it up, don't block it: the tactics are about freeing letters, so you aren't left with the ones you can't use.
+• Today's board: the same letters for everyone, ten minutes, a leaderboard and a streak.
+• Play friends or a random opponent online, the computer, or pass one phone across the table.
+• Nine languages, each with its own word list: English, Norwegian, Danish, Swedish, Dutch, Finnish, French, Italian and Spanish. Or switch to Numbers or Sets.
+
+Free on iPhone, iPad and Android, with ads. One purchase removes them.
+
+https://wordbelow.app
