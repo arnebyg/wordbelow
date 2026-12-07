@@ -1,0 +1,21 @@
+TITLE
+What is wordbelow? The reverse word game
+
+DESCRIPTION
+In a classic board word game you start with an empty board and fill it. In wordbelow the board starts full, and you clear it, word by word, layer by layer. A one-minute tour:
+
+• Clear it, don't fill it: tiles lie in stacks across the board, and every word you take uncovers new letters below.
+• Nothing hidden: no bag and no rack. You see what you have, and the best word now is the one that leaves a good word next.
+• Open it up, don't block it: take the wrong tiles and you're stuck with letters you can't use. But don't let your opponent run off with the high scorers either.
+• Today's board: the same letters for everyone, ten minutes, one leaderboard and a streak.
+• Play friends or a random opponent online, the computer, or pass one phone across the table.
+
+Free on iPhone, iPad and Android, with ads; one purchase removes them. In English, Norwegian, Danish, Swedish, Dutch, Finnish, French, Italian and Spanish.
+
+Download on the App Store: https://apps.apple.com/app/id6828065041
+Get it on Google Play: https://play.google.com/store/apps/details?id=app.wordbelow
+Website: https://wordbelow.app
+
+SETTINGS
+Not made for kids · Public · Category: Gaming · Tags: word game, word puzzle, daily puzzle, board game, multiplayer word game, wordbelow
+Channel trailer for people who haven't subscribed: this video

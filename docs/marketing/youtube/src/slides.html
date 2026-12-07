@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:500 800;src:url(../../../../site/fonts/bricolage-v9-latin.woff2) format('woff2')}
+:root{--ink:#1C2626;--green:#1E6550;--green-dark:#164C3D;--gold:#F2C46B;--cream:#F4EFE2;--soft:#CFE0D8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#fff;background:var(--green-dark)}
+.s{position:absolute;inset:0;display:none;background:radial-gradient(circle at 70% 40%,var(--green),var(--green-dark) 75%)}
+.on{display:block}
+.kicker{font-weight:800;font-size:30px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.left{position:absolute;left:150px;top:0;bottom:0;width:940px;display:flex;flex-direction:column;justify-content:center;gap:34px}
+h1{font-weight:800;font-size:96px;line-height:1.02;letter-spacing:-.02em}
+h2{font-weight:800;font-size:84px;line-height:1.04;letter-spacing:-.015em}
+p{font-weight:500;font-size:42px;line-height:1.35;color:var(--soft)}
+.small{font-size:32px}
+.logo{display:flex;align-items:center;gap:34px}
+.logo img{width:150px;height:150px;border-radius:34px;box-shadow:0 0 0 3px rgba(242,196,107,.55)}
+.wm{font-size:110px;letter-spacing:-.03em;line-height:1}
+.wm b{font-weight:800}.wm span{font-weight:500}
+.shot{position:absolute;width:430px;border-radius:44px;box-shadow:0 30px 80px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.12)}
+.phone{position:absolute;left:1290px;top:60px;width:446px;height:960px;border-radius:62px;background:#0B241D;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.steps{display:flex;gap:14px;margin-top:6px}
+.steps i{width:60px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+.steps i.a{background:var(--gold)}
+ul{list-style:none;display:flex;flex-direction:column;gap:22px}
+ul li{font-size:38px;line-height:1.3;color:var(--soft);padding-left:46px;position:relative;font-weight:500}
+ul li b{color:#fff;font-weight:800}
+ul li::before{content:"";position:absolute;left:0;top:14px;width:22px;height:22px;border-radius:6px;background:var(--gold)}
+.btns{display:flex;gap:30px;margin-top:10px}
+.btn{background:var(--cream);color:var(--green-dark);border-radius:22px;padding:28px 46px;font-weight:800;font-size:40px}
+.url{font-weight:800;font-size:44px;color:var(--gold)}
+.center{left:0;right:0;width:auto;align-items:center;text-align:center}
+</style></head><body>
+
+<!-- 1 intro -->
+<section class="s" id="s1">
+<img class="shot" src="2-game.jpg" style="left:1300px;top:90px;transform:rotate(4deg)">
+<div class="left">
+<div class="logo"><img src="../profile-1024.png"><div class="wm"><b>word</b><span>below</span></div></div>
+<h1>The reverse word game</h1>
+<p>The board starts full. You clear it, word by word, layer by layer.</p>
+</div></section>
+
+<!-- 2 clear, don't fill -->
+<section class="s" id="s2">
+<img class="shot" src="2-game.jpg" style="left:1300px;top:90px">
+<div class="left">
+<div class="kicker">Clear it, don't fill it</div>
+<h2>Start full.<br>End empty.</h2>
+<p>In a classic board word game you fill an empty board. In wordbelow the tiles lie in stacks across the board, and every word you take uncovers new letters below.</p>
+</div></section>
+
+<!-- 3a–c over the game video -->
+<section class="s" id="s3a"><div class="left"><div class="kicker">Nothing hidden</div><h2>No bag, no rack</h2><p>Every tile is on the board. You see what you have, and dig down layer by layer.</p><div class="steps"><i class="a"></i><i></i><i></i></div></div><div class="phone"></div></section>
+<section class="s" id="s3b"><div class="left"><div class="kicker">Think one layer ahead</div><h2>The best word now…</h2><p>…is the one that leaves a good word next. Keep up to two tiles in your pocket for later.</p><div class="steps"><i></i><i class="a"></i><i></i></div></div><div class="phone"></div></section>
+<section class="s" id="s3c"><div class="left"><div class="kicker">Open it up, don't block it</div><h2>Free the letters</h2><p>Take the wrong tiles and you're stuck with letters you can't use. But don't let your opponent run off with the high scorers either.</p><div class="steps"><i></i><i></i><i class="a"></i></div></div><div class="phone"></div></section>
+
+<!-- 4 daily -->
+<section class="s" id="s4">
+<img class="shot" src="3-daily.jpg" style="left:1300px;top:90px">
+<div class="left">
+<div class="kicker">Today's board</div>
+<h2>Same letters for everyone</h2>
+<p>Ten minutes, one leaderboard and a streak to keep. Compete with every other player, every day.</p>
+</div></section>
+
+<!-- 5 ways to play -->
+<section class="s" id="s5">
+<img class="shot" src="1-home.jpg" style="left:1300px;top:90px">
+<div class="left">
+<div class="kicker">Play your way</div>
+<h2>Friends, strangers or the computer</h2>
+<ul>
+<li><b>Online</b> with friends or a random opponent, 72 hours a move</li>
+<li><b>The computer,</b> from easy to strong</li>
+<li><b>One phone,</b> passed across the table</li>
+<li><b>Nine languages,</b> each with its own word list</li>
+</ul>
+</div></section>
+
+<!-- 6 end -->
+<section class="s" id="s6"><div class="left center">
+<div class="logo"><img src="../profile-1024.png"><div class="wm"><b>word</b><span>below</span></div></div>
+<h2 style="font-size:72px">Free on iPhone, iPad and Android</h2>
+<p>English, Norwegian, Danish, Swedish, Dutch, Finnish, French, Italian and Spanish.</p>
+<div class="btns"><div class="btn">Download on the App Store</div><div class="btn">Get it on Google Play</div></div>
+<div class="url">wordbelow.app</div>
+</div></section>
+
+<!-- banner: everything that matters inside the centre 1235 × 338 -->
+<section class="s" id="b" style="width:2048px;height:1152px">
+<img src="2-game.jpg" style="position:absolute;left:-60px;top:-200px;width:620px;transform:rotate(-8deg);opacity:.55;-webkit-mask-image:linear-gradient(270deg,transparent,#000 50%)">
+<img src="3-daily.jpg" style="position:absolute;right:-60px;top:-160px;width:620px;transform:rotate(8deg);opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%)">
+<div style="position:absolute;left:406px;top:407px;width:1235px;height:338px;display:flex;align-items:center;justify-content:center;gap:44px">
+<img src="../profile-1024.png" style="width:170px;height:170px;border-radius:38px;box-shadow:0 0 0 3px rgba(242,196,107,.55)">
+<div><div class="wm" style="font-size:96px"><b>word</b><span>below</span></div><div style="font-weight:800;font-size:48px;color:var(--gold);margin-top:12px">The reverse word game</div></div></div>
+</section>
+
+<script>
+const id=new URLSearchParams(location.search).get('s')||'s1';
+document.getElementById(id).classList.add('on');
+if(id==='b'){document.documentElement.style.width=document.body.style.width='2048px';document.documentElement.style.height=document.body.style.height='1152px'}
+</script>
+</body></html>
