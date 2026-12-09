@@ -841,8 +841,12 @@ class Component extends DCLogic {
     this.dailyFlush();
   }
   // A message on the home screen goes by itself after 8 seconds, unless it is asking something (give up – sure?).
+  // A refusal said again is shown again: the same text after a second wrong move starts the toast anew (msgN), so
+  // the player sees that the move was refused. The machine's own message, carried over a turn, is not (sameToast).
   setState(o) {
     var before = this.state.homeMsg;
+    if (o.sameToast) { o = Object.assign({}, o); delete o.sameToast; }
+    else if (o.tone === "bad" && typeof o.msg === "string" && o.msg) o = Object.assign({}, o, { msgN: (this.state.msgN || 0) + 1 });
     super.setState(o);
     var m = this.state.homeMsg, self = this;
     if (m && m !== before) { clearTimeout(this.homeFade); this.homeFade = setTimeout(function () { if (self.state.homeMsg === m && !self.state.cardAsk) self.setState({ homeMsg: "" }); }, 8000); }
@@ -1600,7 +1604,7 @@ class Component extends DCLogic {
         // Only whose turn it is: the move just made shows in the score box (and in the move history). After the
         // machine's move, its message stays as it is, same text and colour, so the toast is not shown a second
         // time; whose turn it is shows in the score boxes.
-        msg: st.opp === "cpu" && t === 1 && s.msg ? s.msg : self.turnSay(n), tone: st.opp === "cpu" && t === 1 && s.msg ? s.tone : "info" });
+        msg: st.opp === "cpu" && t === 1 && s.msg ? s.msg : self.turnSay(n), tone: st.opp === "cpu" && t === 1 && s.msg ? s.tone : "info", sameToast: true });
       if (self.cpuTurn()) self.timers.push(setTimeout(function () { self.cpuMove(); }, 700));
       else if (st.opp === "cpu" && t === 1) feel("turn");
     }, delay || 0));
@@ -2251,6 +2255,7 @@ class Component extends DCLogic {
       // Messages show for a moment over the board: words laid, errors, the machine's moves. The opening line
       // about the board is left out; whose turn it is shows in the score boxes.
       v.toast = st.msg && st.msg !== st.introMsg ? st.msg : null;
+      v.toastN = st.msgN || 0;
       v.left = Object.keys(live).length;
       // The strip in the band iOS blurs at the top: how much of the board is cleared, in the colour of whose turn it is.
       var total = S.pos.length, mine = !duel || (online ? st.turn === st.online.you : st.turn === 0);

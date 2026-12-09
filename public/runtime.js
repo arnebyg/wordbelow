@@ -425,8 +425,8 @@ var App = (function () {
         }) +
       '</div></div>' +
       (v.dlHidden ? '<p class="fine dsay">Ordene vises når du har spilt.</p>' : '') +
-      (v.dlAccount ? '<button type="button" class="act grey wide"' + on(v.dlAccount) + '>velg brukernavn for å komme på dagens liste</button>' : '') +
-      (v.dlPlay ? '<button type="button" class="act gold wide"' + on(v.dlPlay) + '>Spill</button>' : '') +
+      (v.dlAccount ? '<button type="button" class="act grey full"' + on(v.dlAccount) + '>velg brukernavn for å komme på dagens liste</button>' : '') +
+      (v.dlPlay ? '<button type="button" class="act gold full"' + on(v.dlPlay) + '>Spill</button>' : '') +
       '</div></div>';
   }
   function statsView(v) {
@@ -455,10 +455,11 @@ var App = (function () {
   }
 
 
-  // A message keeps its own clock across renders: a new text starts it, a repeat carries on where it was.
-  var toastText = null, toastAt = 0, toastDrag = null;
+  // A message keeps its own clock across renders: a new text starts it, a repeat carries on where it was — unless
+  // it is a refusal said again (toastN moved), which starts it anew.
+  var toastText = null, toastN = 0, toastAt = 0, toastDrag = null;
   function toastHtml(v) {
-    if (v.toast !== toastText) { toastText = v.toast; toastAt = Date.now(); }
+    if (v.toast !== toastText || (v.toastN || 0) !== toastN) { toastText = v.toast; toastN = v.toastN || 0; toastAt = Date.now(); }
     var age = Date.now() - toastAt;
     return '<div class="toast tone-' + esc(v.tone || "info") + (age > 8000 ? ' seen' : '') + '" role="status" style="animation-delay:-' + age + 'ms">' + esc(v.toast) + '</div>';
   }
