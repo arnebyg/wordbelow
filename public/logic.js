@@ -2,6 +2,8 @@
 // move of your own in a game against another player, and after every fifth move in all other games.
 var AD_FULL_ON = !!window.WB_NATIVE, AD_EVERY = { online: 2, other: 5 };
 var LEN_BONUS = 5, JOKER_EAGER = 8, CLEAR_SOLO = 50, CLEAR_DUEL = 20;
+// Today's board: the clear bonus by moves — one move per CLEAR_PER tiles gives CLEAR_SOLO, CLEAR_STEP per move either side.
+var CLEAR_PER = 5, CLEAR_STEP = 10, CLEAR_FLOOR = 30;
 // The share of the best word the machine aims for at each move: Middels about 58 % on average, Sterk about 70 %.
 var AIM = { middels: [0.42, 0.72], sterk: [0.54, 0.84] };
 // Alone, a game lasts 10 minutes from the first tap on a tile; when the time is up the game is handed in.
@@ -1477,7 +1479,15 @@ class Component extends DCLogic {
     // Clearing the board: 50 alone, 20 in a duel. In a duel the board is shared and the bonus goes to whoever lays the
     // last tiles; at 50 it turned the result in about a third of the duels that were cleared (simulation, 30 October 2026).
     var cb = this.duel() ? CLEAR_DUEL : CLEAR_SOLO;
-    if (cleared) { s += cb; parts.push("ryddet brettet +" + cb); }
+    // On today's board (and an earlier day's) the bonus follows the moves it took (the owner, 13 December 2026):
+    // 50 at one move per five tiles, 10 more for each move under that and 10 less for each over, never under 30.
+    // Words and tiles into the pocket both count; a hint does not. Simulated over four languages it leaves who wins
+    // a board as it was and gives a 3–5-letter player about the old 50 (docs/daily-clear-moves.md).
+    if (cleared && (st.daily || st.archive)) {
+      var mv = (st.log || []).filter(function (e) { return e.k === "w" || e.k === "p"; }).length + 1;
+      cb = Math.max(CLEAR_FLOOR, CLEAR_SOLO + CLEAR_STEP * (Math.ceil(this.S().pos.length / CLEAR_PER) - mv));
+      s += cb; parts.push("ryddet brettet på " + mv + " trekk +" + cb);
+    } else if (cleared) { s += cb; parts.push("ryddet brettet +" + cb); }
     return { total: s, parts: parts, cleared: cleared };
   }
   // Words the active player can lay now from the open tiles, their own pocket and any open jokers, best first.
