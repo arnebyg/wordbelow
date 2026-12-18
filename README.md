@@ -154,7 +154,7 @@ egen pose, poeng og vokalandel (`LANGS` øverst i `public/logic.js`):
 | Norsk | NSF-ordlista 2026 (`words/nsf-2026.txt`) | Scrabble-posen med seks konsonanter byttet mot vokaler | 40 % |
 | Nederlandsk | OpenTaal 2.20.23, BSD / CC BY 3.0 (`words/nl.txt`, 296 451 ord) | den nederlandske Scrabble-posen, 102 brikker | 38 % |
 | Finsk | Kotus, Nykysuomen sanalista, CC BY 4.0 (`words/fi.txt`) | den finske Scrabble-posen, 100 brikker | 46 % |
-| Dansk | Retskrivningsordbogen 5.1 via Det Centrale Ordregister (COR₁ 1.5.1.0), Dansk Sprognævn (`words/da.txt`, 341 805 ord, med bøyde former og genitiv-s) | det danske Scrabble-settet med én C, X og Z byttet mot E, E og R | 38 % |
+| Dansk | Retskrivningsordbogen 5.1 via Det Centrale Ordregister (COR₁ 1.5.1.0), Dansk Sprognævn (`words/da.txt`, 353 538 ord, med bøyde former og genitiv-s), og gradbøyninger og ord på -hed fra Stavekontrolden (MPL 1.1) | det danske Scrabble-settet med én C, X og Z byttet mot E, E og R | 38 % |
 | Svensk | SALDOs morfologi, Språkbanken Text, CC BY 4.0 (`words/sv.txt`, 707 692 ord, med bøyde former) | den svenske Scrabble-posen (Mattel 2002) med fire konsonanter byttet mot vokaler | 40 % |
 | Fransk | Grammalecte, Lexique des formes fléchies v7.7, MPL 2.0 (`words/fr.txt`, 409 709 ord, med bøyde former, uten aksenter) | den franske Scrabble-posen, 102 brikker | 45 % |
 | Italiensk | Morph-it! 0.48, Baroni og Zanchetta, CC BY-SA 2.0 (`words/it.txt`, 326 171 ord, med bøyde former, uten aksenter) | den italienske Scrabble-posen (120 brikker) med tre O og én A byttet mot R, S, T og N | 45 % |
@@ -186,14 +186,20 @@ Retskrivningsordbogen, er gyldige»). Sprognævnet kaller COR-grundressursen fri
 integrert i sprogteknologiske produkter som stavekontroller og spill, men ikke utgis som egen ordbok
 (https://ro.dsn.dk/ro-elektronisk-og-som-trykt-bog/). `tools/cor.py` tar de normerte formene (N) og genitivene (K, som
 foreningens egne ordlister godtar: 40 av 41 genitiver på tre bokstaver og 482 av 488 på fire står der); unormerte former
-(U), egennavn, forkortelser, romertall, forledd og etterledd og ord med Q, W eller aksenter er tatt ut. To-bokstavsordene
+(U, unntatt gradbøyninger, se under), egennavn, forkortelser, romertall, forledd og etterledd og ord med Q, W eller aksenter er tatt ut. To-bokstavsordene
 er de samme 160 som på foreningens liste. Fram til 1.3.3 brukte appen Stavekontrolden (`tools/stavekontrolden.py`,
 346 265 ord, med forkortelser som cm og kg og frie sammensetninger).
 
 ```bash
 # last ned cor1.5.1.0.tsv fra https://ordregister.dk/
-python3 tools/cor.py ~/Downloads/cor1.5.1.0.tsv
+git show 8a80398:public/words/da.txt > /tmp/stavekontrolden.txt
+python3 tools/cor.py ~/Downloads/cor1.5.1.0.tsv /tmp/stavekontrolden.txt
 ```
+
+Fra 1.3.6 er 8 009 regelmessige gradbøyninger (senere, højere, smukkeste) og 3 724 former på -hed (ærlighed, godhed) med.
+COR merker regelmessige gradbøyninger som U fordi ordboka ikke nevner dem, så 1.3.3–1.3.5 avviste dem ved en feil;
+foreningens lister har dem (laveste, sandere). Bare de Stavekontrolden også har, er tatt med, så oppkonstruerte former
+(pentagonalest) holdes ute. Ordene på -hed står ikke i RO og går altså lenger enn Scrabble og Wordfeud.
 
 Dagens brett på dansk følger den nye lista fra 7. desember 2026 (`DAILY_LANG_NEXT` i `public/daily-boards.js`): RO lot
 15,6 % av brikkene ligge mot 12,9 % med Stavekontrolden over alle 100 brett, og de 39 brettene som ikke lar mer ligge enn

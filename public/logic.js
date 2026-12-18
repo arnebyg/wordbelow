@@ -50,11 +50,12 @@ var LANGS = {
       "NU OST REN RIS ROS SOL SER SIN SKO SUR TAK TID TRE TÅG UNG UT BAKA BERG BLAD BORD BRÖD DEGEN FISK FOLK GATA HAND HUND KAKA KALL KATT KORN LAND LÅNG MJÖL NATT NAMN RING SALT SAND SÄNG SKOG SMAK STOL STOR TAND VARM VATTEN VÄN VIND BAGARE STEN" },
   // Danish: Retskrivningsordbogen 5.1 through Det Centrale Ordregister (COR₁ 1.5.1.0, Dansk Sprognævn), the list
   // Dansk Scrabbleforening plays DM on, built by tools/cor.py: normed forms and the genitive -s, without names and
-  // abbreviations (from version 1.3.3; before it, Stavekontrolden). The bag is the Danish Scrabble set (100 tiles with two blanks, as I know
+  // abbreviations, plus the regular comparatives and superlatives and the -hed nouns RO leaves unlisted, taken where
+  // Stavekontrolden has them (from 1.3.6; from version 1.3.3; before it, Stavekontrolden). The bag is the Danish Scrabble set (100 tiles with two blanks, as I know
   // it; check against a physical set) with one C, the X and the Z swapped for E, E and R: 38 vowels of 98, near the 38 %
   // in the 3–5-letter words. A rough simulation (60 rows of 10 open tiles, a 3–5-letter player) left 3.4 % of the
   // letters, against 8.5 % for the set as sold. X and Z can still be laid with a joker.
-  da: { name: "Dansk", list: "Retskrivningsordbogen", credit: "Retskrivningsordbogen 5.1 (Det Centrale Ordregister), Dansk Sprognævn", url: "words/da.txt", re: /^[A-ZÆØÅ]+$/,
+  da: { name: "Dansk", list: "Retskrivningsordbogen", credit: "Retskrivningsordbogen 5.1 (Det Centrale Ordregister), Dansk Sprognævn. Gradbøjninger og ord på -hed: Stavekontrolden (MPL 1.1)", url: "words/da.txt", re: /^[A-ZÆØÅ]+$/,
     dict: "https://ordnet.dk/ddo/ordbog?query=", vow: "AEIOUYÆØÅ", alphabet: "ABCDEFGHIJKLMNOPRSTUVXYZÆØÅ",
     pts: { A:1,B:3,C:8,D:2,E:1,F:3,G:3,H:4,I:3,J:4,K:3,L:2,M:4,N:1,O:2,P:4,R:1,S:2,T:2,U:3,V:3,X:8,Y:4,Z:8,Æ:4,Ø:4,Å:4 },
     bag: "AAAAAAABBBBCDDDDDEEEEEEEEEEEFFFGGGHHIIIIJJKKKKLLLLLMMMNNNNNNOOOOOPPRRRRRRRSSSSSTTTTTUUUVVVYYÆÆØØÅÅ**",
